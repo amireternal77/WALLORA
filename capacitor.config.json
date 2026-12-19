@@ -1,0 +1,6 @@
+{
+  "appId": "com.wallora.app",
+  "appName": "WALLORA",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
