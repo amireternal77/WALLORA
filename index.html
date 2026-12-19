@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<meta name="description" content="WALLORA — والپیپرهای خاص، باکیفیت و چشم‌نواز">
+<title>WALLORA | والپیپرهای خاص</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap');
+:root{color-scheme:dark;--bg:#08090b;--panel:#111317;--panel2:#171a20;--line:rgba(255,255,255,.08);--text:#f4f4f2;--muted:#999da7;--silver:#c9cdd5;--gold:#c6a978}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#252a32 0%,#101216 38%,var(--bg) 75%);color:var(--text);font-family:"Vazirmatn",Tahoma,sans-serif;min-height:100vh;padding-bottom:92px}
+button,input{font:inherit}button{cursor:pointer}.app{max-width:760px;margin:auto;padding:0 17px}
+header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;background:rgba(8,9,11,.82);backdrop-filter:blur(18px);margin:0 -17px;padding:0 17px}
+.brand{display:flex;align-items:center;gap:10px}.brand-mark{width:38px;height:38px;border:1px solid #777d87;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#292d34,#0c0d10);box-shadow:0 5px 22px #0008;color:#e6e8ed;font-size:20px}.brand-name{font-size:20px;letter-spacing:2.5px;font-weight:800;direction:ltr}.brand-sub{font-size:9px;color:var(--muted);letter-spacing:1.8px;direction:ltr;margin-top:-3px}
+.icon-btn{width:40px;height:40px;border:1px solid var(--line);border-radius:13px;background:#ffffff08;color:#eee;font-size:18px}
+.hero{padding:28px 0 20px}.eyebrow{font-size:10px;letter-spacing:2.5px;color:var(--gold);direction:ltr;text-align:right}.hero h1{font-size:27px;line-height:1.55;margin:7px 0 5px;font-weight:700}.hero p{color:var(--muted);font-size:12px;margin:0 0 18px}
+.search{height:48px;border:1px solid #ffffff15;background:#14171c;border-radius:15px;display:flex;align-items:center;padding:0 14px;gap:10px}.search span{font-size:18px;color:#aeb2bb}.search input{width:100%;border:0;outline:0;background:transparent;color:white;font-size:13px}.search input::placeholder{color:#777c86}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:19px 0 12px}.section-head h2{font-size:15px;margin:0;font-weight:600}.section-head small{font-size:10px;color:var(--muted)}
+.chips{display:flex;gap:8px;overflow:auto;padding-bottom:5px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chip{white-space:nowrap;padding:8px 14px;border:1px solid var(--line);border-radius:30px;background:#ffffff07;color:#b7bbc3;font-size:11px}.chip.active{background:linear-gradient(135deg,#e1e3e8,#9ea4ae);color:#111318;border-color:transparent;font-weight:700}
+.featured{height:210px;border-radius:21px;overflow:hidden;position:relative;border:1px solid #ffffff20;background:#20242b;margin-top:17px;box-shadow:0 16px 38px #0007}.featured img{width:100%;height:100%;object-fit:cover;opacity:.78}.featured:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#050608ed 0%,transparent 75%),linear-gradient(90deg,#0005,transparent)}.feature-copy{position:absolute;bottom:17px;right:18px;z-index:1}.feature-copy small{color:#e0c79e;font-size:10px}.feature-copy h3{font-size:20px;margin:4px 0}.feature-copy p{font-size:10px;color:#d0d1d4;margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.wall{position:relative;border-radius:17px;overflow:hidden;background:#171a1f;border:1px solid var(--line);min-height:205px;cursor:pointer;isolation:isolate}.wall img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0;transition:transform .5s}.wall:active img{transform:scale(1.05)}.wall:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#050608e8,transparent 55%);z-index:0}.wall-info{position:absolute;bottom:11px;right:12px;left:12px;z-index:1}.wall-info strong{font-size:12px;display:block}.wall-info span{font-size:9px;color:#c2c5cc}.fav{position:absolute;left:10px;top:10px;z-index:2;width:32px;height:32px;border:1px solid #ffffff40;border-radius:50%;background:#08090b88;color:white;font-size:15px;backdrop-filter:blur(8px)}.fav.on{color:#f3a4b1;background:#35151d}
+.empty{grid-column:1/-1;text-align:center;padding:35px 10px;color:var(--muted);font-size:12px}
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:12;background:rgba(10,11,14,.94);border-top:1px solid var(--line);backdrop-filter:blur(20px);padding:10px max(17px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center}.nav{width:min(100%,720px);display:flex;justify-content:space-around}.nav button{background:none;border:0;color:#858a94;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:60px}.nav button b{font-size:19px;font-weight:400}.nav button.active{color:#e0d0b5}
+.modal{position:fixed;inset:0;z-index:30;background:#000c;display:none;align-items:flex-end;justify-content:center;padding:14px}.modal.show{display:flex}.sheet{width:min(100%,620px);max-height:92vh;overflow:auto;background:#111419;border:1px solid #ffffff20;border-radius:23px;padding:12px;animation:rise .25s ease}.sheet img{width:100%;height:min(58vh,480px);object-fit:cover;border-radius:16px}.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:12px 4px}.sheet-head h3{margin:0;font-size:16px}.sheet-head p{margin:3px 0 0;color:var(--muted);font-size:10px}.actions{display:flex;gap:9px}.action{flex:1;border:1px solid var(--line);border-radius:13px;padding:12px;background:#ffffff0a;color:white;font-size:12px}.action.primary{background:linear-gradient(135deg,#e0e2e7,#aeb4bf);color:#111318;font-weight:700;border:0}
+.toast{position:fixed;bottom:90px;left:50%;transform:translate(-50%,15px);background:#e0e2e7;color:#111;padding:10px 17px;border-radius:30px;font-size:11px;opacity:0;transition:.25s;z-index:50;pointer-events:none;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{text-align:center;color:#666b74;font-size:9px;padding:25px 0 5px;direction:ltr;letter-spacing:1.5px}
+@keyframes rise{from{transform:translateY(25px);opacity:.5}to{transform:translateY(0);opacity:1}}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.wall{min-height:235px}.featured{height:250px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="brand-mark">✦</div><div><div class="brand-name">WALLORA</div><div class="brand-sub">YOUR SCREEN, YOUR STYLE</div></div></div>
+ <button class="icon-btn" id="topFav" aria-label="علاقه‌مندی‌ها">♡</button>
+</header>
+<section class="hero">
+ <div class="eyebrow">CURATED WALLPAPERS</div>
+ <h1>صفحه‌نمایشت،<br>امضای سلیقه‌ات.</h1>
+ <p>والپیپرهایی برای خاص‌تر کردن هر نگاه.</p>
+ <label class="search"><span>⌕</span><input id="search" type="search" placeholder="جست‌وجوی والپیپر، طبیعت، ماشین..." autocomplete="off"></label>
+</section>
+<div class="section-head"><h2>دسته‌بندی‌ها</h2><small>EXPLORE COLLECTIONS</small></div>
+<div class="chips" id="chips">
+ <button class="chip active" data-cat="همه">همه</button><button class="chip" data-cat="طبیعت">طبیعت</button><button class="chip" data-cat="ماشین">ماشین</button><button class="chip" data-cat="معماری">معماری</button><button class="chip" data-cat="مینیمال">مینیمال</button><button class="chip" data-cat="فضا">فضا</button><button class="chip" data-cat="هنر">هنر</button>
+</div>
+<div class="featured" id="featured">
+ <img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200&q=85" alt="منظره کوهستانی" loading="eager">
+ <div class="feature-copy"><small>انتخاب سردبیر · EDITOR'S PICK</small><h3>آرامش در ارتفاع</h3><p>مجموعه‌ای برای لحظه‌های آرام‌تر</p></div>
+</div>
+<div class="section-head"><h2 id="listTitle">تازه‌های WALLORA</h2><small id="count"></small></div>
+<div class="grid" id="grid"></div>
+<footer>W A L L O R A &nbsp; • &nbsp; PREMIUM WALLPAPERS</footer>
+</div>
+<nav class="bottom"><div class="nav">
+ <button class="active" data-tab="home"><b>⌂</b>خانه</button>
+ <button data-tab="discover"><b>◈</b>اکتشاف</button>
+ <button data-tab="favorites"><b>♡</b>علاقه‌مندی</button>
+ <button data-tab="profile"><b>◉</b>درباره ما</button>
+</div></nav>
+<div class="modal" id="modal"><div class="sheet">
+ <div style="display:flex;justify-content:flex-end;padding:0 2px 8px"><button class="icon-btn" id="close">×</button></div>
+ <img id="detailImg" src="" alt="پیش‌نمایش والپیپر">
+ <div class="sheet-head"><div><h3 id="detailTitle"></h3><p id="detailCat"></p></div><button class="icon-btn" id="detailFav">♡</button></div>
+ <div class="actions"><button class="action primary" id="download">دانلود تصویر</button><button class="action" id="share">اشتراک‌گذاری</button></div>
+ <p style="color:#777d87;font-size:9px;text-align:center;margin:12px 0 3px">تصاویر نمونه از Unsplash دریافت می‌شوند. برای استفاده نهایی، محتوای دارای مجوز مناسب جایگزین شود.</p>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+const wallpapers=[
+ {id:1,title:"قله‌های خاموش",cat:"طبیعت",tag:"Mountain",img:"photo-1464822759023-fed622ff2c3b"},
+ {id:2,title:"فرمِ سکوت",cat:"معماری",tag:"Architecture",img:"photo-1511818966892-d7d671e672a2"},
+ {id:3,title:"جاده بی‌انتها",cat:"ماشین",tag:"Automotive",img:"photo-1503376780353-7e6692767b70"},
+ {id:4,title:"آبیِ بی‌کران",cat:"طبیعت",tag:"Ocean",img:"photo-1500375592092-40eb2168fd21"},
+ {id:5,title:"شبِ کهکشانی",cat:"فضا",tag:"Galaxy",img:"photo-1462331940025-496dfbfc7564"},
+ {id:6,title:"ساده و خالص",cat:"مینیمال",tag:"Minimal",img:"photo-1494438639946-1ebd1d20bf85"},
+ {id:7,title:"جنگل مه‌آلود",cat:"طبیعت",tag:"Forest",img:"photo-1448375240586-882707db888b"},
+ {id:8,title:"خطوط شهری",cat:"معماری",tag:"City",img:"photo-1487958449943-2429e8be8625"},
+ {id:9,title:"قدرت در حرکت",cat:"ماشین",tag:"Car",img:"photo-1492144534655-ae79c964c9d7"},
+ {id:10,title:"رنگِ خیال",cat:"هنر",tag:"Abstract",img:"photo-1541701494587-cb58502866ab"},
+ {id:11,title:"ساحلِ خلوت",cat:"طبیعت",tag:"Beach",img:"photo-1473116763249-2wef4a6b4d2b"},
+ {id:12,title:"جهانِ دور",cat:"فضا",tag:"Space",img:"photo-1444703686981-a3abbc4d4fe3"}
+];
+const url=w=>`https://images.unsplash.com/${w.img}?auto=format&fit=crop&w=900&q=82`;
+let category="همه",tab="home",selected=null,favorites=JSON.parse(localStorage.getItem("wallora-favs")||"[]");
+const grid=document.getElementById("grid"),search=document.getElementById("search"),modal=document.getElementById("modal");
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
+function render(){
+ let q=search.value.trim().toLowerCase();
+ let list=wallpapers.filter(w=>(category==="همه"||w.cat===category)&&(tab!=="favorites"||favorites.includes(w.id))&&(!q||(w.title+" "+w.cat+" "+w.tag).toLowerCase().includes(q)));
+ document.getElementById("listTitle").textContent=tab==="favorites"?"علاقه‌مندی‌های من":category==="همه"?"تازه‌های WALLORA":category;
+ document.getElementById("count").textContent=list.length+" WALLPAPERS";
+ grid.innerHTML=list.length?list.map(w=>`<article class="wall" data-id="${w.id}"><img src="${url(w)}" alt="${w.title}" loading="lazy"><button class="fav ${favorites.includes(w.id)?"on":""}" data-fav="${w.id}" aria-label="افزودن به علاقه‌مندی">${favorites.includes(w.id)?"♥":"♡"}</button><div class="wall-info"><strong>${w.title}</strong><span>${w.cat} · 4K STYLE</span></div></article>`).join(""):'<div class="empty">هنوز والپیپری در این بخش نیست.</div>';
+}
+function toggleFav(id){favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];localStorage.setItem("wallora-favs",JSON.stringify(favorites));render();if(selected?.id===id)document.getElementById("detailFav").textContent=favorites.includes(id)?"♥":"♡"}
+function openDetail(id){selected=wallpapers.find(w=>w.id===id);if(!selected)return;document.getElementById("detailImg").src=url(selected);document.getElementById("detailTitle").textContent=selected.title;document.getElementById("detailCat").textContent=selected.cat+" · WALLORA COLLECTION";document.getElementById("detailFav").textContent=favorites.includes(id)?"♥":"♡";modal.classList.add("show")}
+grid.addEventListener("click",e=>{const fav=e.target.closest("[data-fav]");if(fav){e.stopPropagation();toggleFav(Number(fav.dataset.fav));return}const card=e.target.closest("[data-id]");if(card)openDetail(Number(card.dataset.id))});
+document.getElementById("chips").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;category=b.dataset.cat;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));tab="home";document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab==="home"));render()});
+search.addEventListener("input",render);
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tab;if(tab==="profile"){toast("WALLORA · Your screen, your style");return}if(tab==="discover"){category="همه";search.focus()}document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x===b));render()}));
+document.getElementById("topFav").onclick=()=>{tab="favorites";document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab==="favorites"));render()};
+document.getElementById("close").onclick=()=>modal.classList.remove("show");modal.addEventListener("click",e=>{if(e.target===modal)modal.classList.remove("show")});
+document.getElementById("detailFav").onclick=()=>selected&&toggleFav(selected.id);
+document.getElementById("download").onclick=async()=>{if(!selected)return;try{const r=await fetch(url(selected));const blob=await r.blob();const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`WALLORA-${selected.id}.jpg`;a.click();URL.revokeObjectURL(a.href);toast("دانلود تصویر آغاز شد")}catch(e){window.open(url(selected),"_blank");toast("تصویر در صفحه جدید باز شد")}};
+document.getElementById("share").onclick=async()=>{if(!selected)return;const data={title:"WALLORA — "+selected.title,text:"این والپیپر رو ببین!",url:url(selected)};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(data.url);toast("لینک تصویر کپی شد")}}catch(e){}};
+render();
+</script>
+</body>
+</html>
