@@ -14,10 +14,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -28,21 +28,79 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install dependencies
+      - name: Check Required Files
+        run: |
+          test -f index.html
+          test -f package.json
+          test -f capacitor.config.json
+          test -f MainActivity.java
+          test -f WallpaperPlugin.java
+          test -f wallora-native.js
+
+      - name: Install Dependencies
         run: npm install
 
-      - name: Prepare website
+      - name: Prepare WALLORA Website
         run: |
           mkdir -p www
           cp index.html www/index.html
+          cp wallora-native.js www/wallora-native.js
 
-      - name: Add Android
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("www/index.html")
+          html = p.read_text(encoding="utf-8")
+
+          script = '<script src="./wallora-native.js"></script>'
+
+          if script not in html:
+              html = html.replace(
+                  "</body>",
+                  script + "\n</body>"
+              )
+
+          p.write_text(html, encoding="utf-8")
+          PY
+
+      - name: Add Android Platform
         run: npx cap add android
 
-      - name: Sync Android
+      - name: Install WALLORA Native Plugin
+        run: |
+          mkdir -p android/app/src/main/java/com/wallora/app
+
+          cp MainActivity.java android/app/src/main/java/com/wallora/app/MainActivity.java
+
+          cp WallpaperPlugin.java android/app/src/main/java/com/wallora/app/WallpaperPlugin.java
+
+      - name: Configure Android Permissions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          content = manifest.read_text(encoding="utf-8")
+
+          permissions = """
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.SET_WALLPAPER" />
+          """
+
+          if "android.permission.SET_WALLPAPER" not in content:
+              content = content.replace(
+                  "<application",
+                  permissions + "\n    <application",
+                  1
+              )
+
+          manifest.write_text(content, encoding="utf-8")
+          PY
+
+      - name: Sync Capacitor
         run: npx cap sync android
 
-      - name: Build APK
+      - name: Build WALLORA APK
         working-directory: android
         run: |
           chmod +x gradlew
@@ -51,5 +109,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: WALLORA-APK
+          name: WALLORA-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
