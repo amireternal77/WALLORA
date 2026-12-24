@@ -41,38 +41,66 @@ jobs:
       - name: Install Dependencies
         run: npm install
 
-      - name: Prepare WALLORA Website
+      - name: Prepare WALLORA
         run: npm run build
 
       - name: Add Android Platform
-        run: npx cap add android
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
 
       - name: Install Native Plugin
         run: |
           mkdir -p android/app/src/main/java/com/wallora/app
 
-          cp MainActivity.java android/app/src/main/java/com/wallora/app/MainActivity.java
+          cp MainActivity.java \
+          android/app/src/main/java/com/wallora/app/MainActivity.java
 
-          cp WallpaperPlugin.java android/app/src/main/java/com/wallora/app/WallpaperPlugin.java
+          cp WallpaperPlugin.java \
+          android/app/src/main/java/com/wallora/app/WallpaperPlugin.java
 
-      - name: Configure Android Permissions
+      - name: Configure Android
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
+
+          variables = Path("android/variables.gradle")
+
+          if not variables.exists():
+              raise SystemExit("variables.gradle not found")
+
+          content = variables.read_text(encoding="utf-8")
+
+          updated = re.sub(
+              r'minSdkVersion\s*=\s*\d+',
+              'minSdkVersion = 24',
+              content,
+              count=1
+          )
+
+          if updated == content:
+              raise SystemExit("Could not update minSdkVersion")
+
+          variables.write_text(updated, encoding="utf-8")
 
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           content = manifest.read_text(encoding="utf-8")
 
           permissions = [
-              "    <uses-permission android:name=\"android.permission.INTERNET\" />",
-              "    <uses-permission android:name=\"android.permission.SET_WALLPAPER\" />"
+              '<uses-permission android:name="android.permission.INTERNET" />',
+              '<uses-permission android:name="android.permission.SET_WALLPAPER" />',
+              '<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />'
           ]
 
           for permission in permissions:
-              if permission not in content:
+              permission_name = permission.split('"')[1]
+
+              if permission_name not in content:
                   content = content.replace(
                       "<application",
-                      permission + "\n    <application",
+                      "    " + permission + "\n    <application",
                       1
                   )
 
@@ -93,4 +121,4 @@ jobs:
         with:
           name: WALLORA-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          if-no-files-found: error          
