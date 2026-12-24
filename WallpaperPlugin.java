@@ -1,5 +1,6 @@
 package com.wallora.app;
 
+import android.Manifest;
 import android.app.WallpaperManager;
 import android.content.ContentValues;
 import android.graphics.Bitmap;
@@ -7,13 +8,15 @@ import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.MediaStore;
-import android.webkit.URLUtil;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.PermissionCallback;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
 
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -22,78 +25,300 @@ import java.net.URL;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-@CapacitorPlugin(name = "Wallpaper")
+@CapacitorPlugin(
+    name = "Wallpaper",
+    permissions = {
+        @Permission(
+            alias = "storage",
+            strings = {
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            }
+        )
+    }
+)
 public class WallpaperPlugin extends Plugin {
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+
+    private final ExecutorService executor =
+        Executors.newSingleThreadExecutor();
 
     private Bitmap fetchBitmap(String source) throws Exception {
-        if (source == null || !URLUtil.isHttpsUrl(source)) throw new Exception("آدرس تصویر باید امن (HTTPS) باشد.");
-        HttpURLConnection c = (HttpURLConnection) new URL(source).openConnection();
-        c.setConnectTimeout(20000); c.setReadTimeout(30000); c.setInstanceFollowRedirects(true);
-        c.setRequestProperty("User-Agent", "WALLORA Android");
+
+        if (source == null || !source.startsWith("https://")) {
+            throw new Exception("آدرس تصویر معتبر نیست.");
+        }
+
+        URL url = new URL(source);
+        HttpURLConnection connection =
+            (HttpURLConnection) url.openConnection();
+
+        connection.setConnectTimeout(20000);
+        connection.setReadTimeout(30000);
+        connection.setInstanceFollowRedirects(true);
+        connection.setRequestProperty("User-Agent", "WALLORA Android");
+
         try {
-            int code = c.getResponseCode();
-            if (code < 200 || code >= 300) throw new Exception("دریافت تصویر ناموفق بود: " + code);
-            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            int response = connection.getResponseCode();
+
+            if (response < 200 || response >= 300) {
+                throw new Exception("دریافت تصویر ناموفق بود.");
+            }
+
+            BitmapFactory.Options bounds =
+                new BitmapFactory.Options();
+
             bounds.inJustDecodeBounds = true;
-            InputStream first = c.getInputStream();
-            BitmapFactory.decodeStream(first, null, bounds);
-            first.close(); c.disconnect();
+
+            try (InputStream input = connection.getInputStream()) {
+                BitmapFactory.decodeStream(input, null, bounds);
+            }
+
             int sample = 1;
-            while ((bounds.outWidth / sample) > 4096 || (bounds.outHeight / sample) > 4096) sample *= 2;
-            HttpURLConnection d = (HttpURLConnection) new URL(source).openConnection();
-            d.setConnectTimeout(20000); d.setReadTimeout(30000); d.setInstanceFollowRedirects(true);
-            try {
-                BitmapFactory.Options opts = new BitmapFactory.Options(); opts.inSampleSize = sample;
-                Bitmap bitmap = BitmapFactory.decodeStream(d.getInputStream(), null, opts);
-                if (bitmap == null) throw new Exception("فایل تصویر معتبر نیست.");
+
+            while (
+                bounds.outWidth / sample > 4096 ||
+                bounds.outHeight / sample > 4096
+            ) {
+                sample *= 2;
+            }
+
+        } finally {
+            connection.disconnect();
+        }
+
+        HttpURLConnection download =
+            (HttpURLConnection) new URL(source).openConnection();
+
+        download.setConnectTimeout(20000);
+        download.setReadTimeout(30000);
+        download.setInstanceFollowRedirects(true);
+        download.setRequestProperty("User-Agent", "WALLORA Android");
+
+        try {
+            BitmapFactory.Options options =
+                new BitmapFactory.Options();
+
+            options.inSampleSize = 1;
+
+            try (InputStream input = download.getInputStream()) {
+                Bitmap bitmap =
+                    BitmapFactory.decodeStream(input, null, options);
+
+                if (bitmap == null) {
+                    throw new Exception("فایل تصویر معتبر نیست.");
+                }
+
                 return bitmap;
-            } finally { d.disconnect(); }
-        } finally { if (c.getResponseCode() >= 0) c.disconnect(); }
+            }
+
+        } finally {
+            download.disconnect();
+        }
     }
 
     @PluginMethod
     public void setWallpaper(PluginCall call) {
+
         String source = call.getString("url");
         String target = call.getString("target", "home");
+
         executor.execute(() -> {
+
             Bitmap bitmap = null;
+
             try {
                 bitmap = fetchBitmap(source);
-                WallpaperManager manager = WallpaperManager.getInstance(getContext());
-                if ("home".equals(target)) manager.setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM);
-                else {
-                    if (Build.VERSION.SDK_INT < 24) throw new Exception("تنظیم صفحه قفل به Android 7.0 یا بالاتر نیاز دارد.");
-                    if ("lock".equals(target)) manager.setBitmap(bitmap, null, true, WallpaperManager.FLAG_LOCK);
-                    else if ("both".equals(target)) manager.setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM | WallpaperManager.FLAG_LOCK);
-                    else throw new Exception("نوع مقصد نامعتبر است.");
+
+                WallpaperManager manager =
+                    WallpaperManager.getInstance(getContext());
+
+                if ("home".equals(target)) {
+
+                    manager.setBitmap(
+                        bitmap,
+                        null,
+                        true,
+                        WallpaperManager.FLAG_SYSTEM
+                    );
+
+                } else if ("lock".equals(target)) {
+
+                    if (Build.VERSION.SDK_INT < 24) {
+                        throw new Exception(
+                            "صفحه قفل به Android 7 یا بالاتر نیاز دارد."
+                        );
+                    }
+
+                    manager.setBitmap(
+                        bitmap,
+                        null,
+                        true,
+                        WallpaperManager.FLAG_LOCK
+                    );
+
+                } else if ("both".equals(target)) {
+
+                    if (Build.VERSION.SDK_INT < 24) {
+                        throw new Exception(
+                            "این قابلیت به Android 7 یا بالاتر نیاز دارد."
+                        );
+                    }
+
+                    manager.setBitmap(
+                        bitmap,
+                        null,
+                        true,
+                        WallpaperManager.FLAG_SYSTEM |
+                        WallpaperManager.FLAG_LOCK
+                    );
+
+                } else {
+                    throw new Exception("مقصد انتخاب‌شده معتبر نیست.");
                 }
-                JSObject result = new JSObject(); result.put("success", true); call.resolve(result);
-            } catch (Exception e) { call.reject(e.getMessage(), e); }
-            finally { if (bitmap != null && !bitmap.isRecycled()) bitmap.recycle(); }
+
+                JSObject result = new JSObject();
+                result.put("success", true);
+
+                call.resolve(result);
+
+            } catch (Exception error) {
+
+                call.reject(
+                    error.getMessage() == null
+                        ? "تنظیم والپیپر ناموفق بود."
+                        : error.getMessage(),
+                    error
+                );
+
+            } finally {
+
+                if (bitmap != null && !bitmap.isRecycled()) {
+                    bitmap.recycle();
+                }
+            }
         });
     }
 
     @PluginMethod
     public void saveImage(PluginCall call) {
+
+        if (
+            Build.VERSION.SDK_INT < 29 &&
+            getPermissionState("storage") != PermissionState.GRANTED
+        ) {
+            requestPermissionForAlias(
+                "storage",
+                call,
+                "storagePermissionCallback"
+            );
+
+            return;
+        }
+
+        saveImageInternal(call);
+    }
+
+    @PermissionCallback
+    private void storagePermissionCallback(PluginCall call) {
+
+        if (
+            getPermissionState("storage") ==
+            PermissionState.GRANTED
+        ) {
+            saveImageInternal(call);
+        } else {
+            call.reject("برای ذخیره تصویر، اجازه دسترسی لازم است.");
+        }
+    }
+
+    private void saveImageInternal(PluginCall call) {
+
         String source = call.getString("url");
+
         executor.execute(() -> {
+
             Bitmap bitmap = null;
+            Uri uri = null;
+
             try {
                 bitmap = fetchBitmap(source);
+
                 ContentValues values = new ContentValues();
-                values.put(MediaStore.Images.Media.DISPLAY_NAME, "WALLORA-" + System.currentTimeMillis() + ".jpg");
-                values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
-                if (Build.VERSION.SDK_INT >= 29) values.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/WALLORA");
-                Uri uri = getContext().getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
-                if (uri == null) throw new Exception("ساخت فایل در گالری ناموفق بود.");
-                try (OutputStream out = getContext().getContentResolver().openOutputStream(uri)) {
-                    if (out == null) throw new Exception("دسترسی به گالری ممکن نیست.");
-                    bitmap.compress(Bitmap.CompressFormat.JPEG, 95, out);
+
+                values.put(
+                    MediaStore.Images.Media.DISPLAY_NAME,
+                    "WALLORA-" + System.currentTimeMillis() + ".jpg"
+                );
+
+                values.put(
+                    MediaStore.Images.Media.MIME_TYPE,
+                    "image/jpeg"
+                );
+
+                if (Build.VERSION.SDK_INT >= 29) {
+                    values.put(
+                        MediaStore.Images.Media.RELATIVE_PATH,
+                        "Pictures/WALLORA"
+                    );
                 }
-                JSObject result = new JSObject(); result.put("success", true); result.put("uri", uri.toString()); call.resolve(result);
-            } catch (Exception e) { call.reject(e.getMessage(), e); }
-            finally { if (bitmap != null && !bitmap.isRecycled()) bitmap.recycle(); }
+
+                uri = getContext().getContentResolver().insert(
+                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                    values
+                );
+
+                if (uri == null) {
+                    throw new Exception("ساخت فایل در گالری ناموفق بود.");
+                }
+
+                try (
+                    OutputStream output =
+                        getContext().getContentResolver()
+                            .openOutputStream(uri)
+                ) {
+                    if (output == null) {
+                        throw new Exception("دسترسی به گالری ممکن نیست.");
+                    }
+
+                    boolean saved = bitmap.compress(
+                        Bitmap.CompressFormat.JPEG,
+                        95,
+                        output
+                    );
+
+                    if (!saved) {
+                        throw new Exception("ذخیره تصویر ناموفق بود.");
+                    }
+                }
+
+                JSObject result = new JSObject();
+                result.put("success", true);
+                result.put("uri", uri.toString());
+
+                call.resolve(result);
+
+            } catch (Exception error) {
+
+                if (uri != null) {
+                    getContext().getContentResolver().delete(
+                        uri,
+                        null,
+                        null
+                    );
+                }
+
+                call.reject(
+                    error.getMessage() == null
+                        ? "ذخیره تصویر ناموفق بود."
+                        : error.getMessage(),
+                    error
+                );
+
+            } finally {
+
+                if (bitmap != null && !bitmap.isRecycled()) {
+                    bitmap.recycle();
+                }
+            }
         });
     }
 }
