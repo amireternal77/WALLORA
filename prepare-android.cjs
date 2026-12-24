@@ -1,14 +1,40 @@
 const fs = require('fs');
 const path = require('path');
+
 const root = process.cwd();
-const src = path.join(root, 'index.html');
-if (!fs.existsSync(src)) throw new Error('index.html در ریشه مخزن پیدا نشد.');
-const www = path.join(root, 'www');
-fs.mkdirSync(www, {recursive:true});
-let html = fs.readFileSync(src, 'utf8');
-if (!html.includes('wallora-native.js')) {
-  html = html.replace('</body>', '<script src="./wallora-native.js"></script>\n</body>');
+const indexFile = path.join(root, 'index.html');
+const nativeFile = path.join(root, 'wallora-native.js');
+const wwwDir = path.join(root, 'www');
+
+if (!fs.existsSync(indexFile)) {
+    throw new Error('index.html پیدا نشد.');
 }
-fs.writeFileSync(path.join(www, 'index.html'), html);
-fs.copyFileSync(path.join(root, 'native', 'wallora-native.js'), path.join(www, 'wallora-native.js'));
-console.log('WALLORA web files prepared.');
+
+if (!fs.existsSync(nativeFile)) {
+    throw new Error('wallora-native.js پیدا نشد.');
+}
+
+fs.mkdirSync(wwwDir, { recursive: true });
+
+let html = fs.readFileSync(indexFile, 'utf8');
+
+const scriptTag = '<script src="./wallora-native.js"></script>';
+
+if (!html.includes(scriptTag)) {
+    html = html.replace(
+        '</body>',
+        scriptTag + '\n</body>'
+    );
+}
+
+fs.writeFileSync(
+    path.join(wwwDir, 'index.html'),
+    html
+);
+
+fs.copyFileSync(
+    nativeFile,
+    path.join(wwwDir, 'wallora-native.js')
+);
+
+console.log('WALLORA files prepared successfully.');
