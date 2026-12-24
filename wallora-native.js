@@ -1,49 +1,159 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
+
+const Wallpaper = registerPlugin('Wallpaper');
+
 (function () {
-  const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-  const bridge = isNative && window.Capacitor.Plugins ? window.Capacitor.Plugins.Wallpaper : null;
-  const $ = id => document.getElementById(id);
-  function toast(msg) {
-    const t = $('toast');
-    if (!t) return;
-    t.textContent = msg; t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2600);
-  }
-  function addNativeActions() {
-    const actions = document.querySelector('.sheet .actions');
-    if (!actions || actions.dataset.nativeReady) return;
-    actions.dataset.nativeReady = '1';
-    const make = (label, target) => {
-      const b = document.createElement('button');
-      b.className = 'action';
-      b.textContent = label;
-      b.addEventListener('click', async () => {
-        if (!bridge) { toast('این قابلیت فقط در نسخه اندروید فعال است.'); return; }
-        const img = $('detailImg');
-        if (!img || !img.src) return;
-        b.disabled = true;
-        try {
-          await bridge.setWallpaper({url: img.src, target});
-          toast('والپیپر با موفقیت تنظیم شد.');
-        } catch (e) { toast((e && e.message) || 'تنظیم والپیپر انجام نشد.'); }
-        finally { b.disabled = false; }
-      });
-      return b;
-    };
-    const save = document.createElement('button');
-    save.className = 'action';
-    save.textContent = 'ذخیره در گالری';
-    save.addEventListener('click', async () => {
-      if (!bridge) { toast('ذخیره در گالری در نسخه اندروید فعال است.'); return; }
-      const img = $('detailImg'); if (!img || !img.src) return;
-      save.disabled = true;
-      try { await bridge.saveImage({url: img.src}); toast('تصویر در گالری ذخیره شد.'); }
-      catch (e) { toast((e && e.message) || 'ذخیره تصویر ناموفق بود.'); }
-      finally { save.disabled = false; }
-    });
-    actions.append(make('صفحه اصلی', 'home'), make('صفحه قفل', 'lock'), make('هر دو', 'both'), save);
-  }
-  const modal = $('modal');
-  if (modal) new MutationObserver(addNativeActions).observe(modal, {attributes:true, childList:true, subtree:true});
-  document.addEventListener('DOMContentLoaded', addNativeActions);
-  setTimeout(addNativeActions, 500);
+    const isNative =
+        Capacitor.isNativePlatform &&
+        Capacitor.isNativePlatform();
+
+    const bridge = isNative ? Wallpaper : null;
+
+    const $ = id => document.getElementById(id);
+
+    function toast(message) {
+        const element = $('toast');
+
+        if (!element) {
+            alert(message);
+            return;
+        }
+
+        element.textContent = message;
+        element.classList.add('show');
+
+        setTimeout(() => {
+            element.classList.remove('show');
+        }, 2600);
+    }
+
+    function getImageUrl() {
+        const image = $('detailImg');
+
+        if (!image || !image.src) {
+            toast('ابتدا یک تصویر انتخاب کنید.');
+            return null;
+        }
+
+        return image.src;
+    }
+
+    function makeButton(label, target) {
+        const button = document.createElement('button');
+
+        button.className = 'action';
+        button.textContent = label;
+
+        button.addEventListener('click', async () => {
+            if (!bridge) {
+                toast('این قابلیت فقط در نسخه اندروید فعال است.');
+                return;
+            }
+
+            const url = getImageUrl();
+            if (!url) return;
+
+            button.disabled = true;
+
+            try {
+                await bridge.setWallpaper({
+                    url: url,
+                    target: target
+                });
+
+                toast('والپیپر با موفقیت تنظیم شد.');
+            } catch (error) {
+                toast(
+                    error?.message ||
+                    'تنظیم والپیپر ناموفق بود.'
+                );
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        return button;
+    }
+
+    function makeSaveButton() {
+        const button = document.createElement('button');
+
+        button.className = 'action';
+        button.textContent = 'ذخیره در گالری';
+
+        button.addEventListener('click', async () => {
+            if (!bridge) {
+                toast('ذخیره در گالری در نسخه اندروید فعال است.');
+                return;
+            }
+
+            const url = getImageUrl();
+            if (!url) return;
+
+            button.disabled = true;
+
+            try {
+                await bridge.saveImage({ url: url });
+                toast('تصویر در گالری ذخیره شد.');
+            } catch (error) {
+                toast(
+                    error?.message ||
+                    'ذخیره تصویر ناموفق بود.'
+                );
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        return button;
+    }
+
+    function addNativeActions() {
+        const actions = document.querySelector('.sheet .actions');
+
+        if (!actions || actions.dataset.nativeReady === '1') {
+            return;
+        }
+
+        actions.dataset.nativeReady = '1';
+
+        actions.appendChild(
+            makeButton('صفحه اصلی', 'home')
+        );
+
+        actions.appendChild(
+            makeButton('صفحه قفل', 'lock')
+        );
+
+        actions.appendChild(
+            makeButton('هر دو', 'both')
+        );
+
+        actions.appendChild(makeSaveButton());
+    }
+
+    function start() {
+        addNativeActions();
+
+        const modal = $('modal');
+
+        if (modal) {
+            const observer = new MutationObserver(() => {
+                addNativeActions();
+            });
+
+            observer.observe(modal, {
+                attributes: true,
+                childList: true,
+                subtree: true
+            });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start);
+    } else {
+        start();
+    }
+
 })();
