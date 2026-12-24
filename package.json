@@ -3,7 +3,7 @@
   "version": "1.1.0",
   "private": true,
   "scripts": {
-    "build": "node scripts/prepare-android.cjs"
+    "build": "node prepare-android.cjs"
   },
   "dependencies": {
     "@capacitor/android": "6.2.1",
